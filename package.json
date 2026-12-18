@@ -1,0 +1,27 @@
+{
+  "name": "exercicio-graphql-pactum",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Testes de categorias e produtos da Loja EBAC com GraphQL e PactumJS",
+  "type": "commonjs",
+  "scripts": {
+    "test": "mocha \"./test/graphql/**/*.test.js\"",
+    "test:categorias": "mocha ./test/graphql/category.test.js",
+    "test:produtos": "mocha ./test/graphql/product.test.js"
+  },
+  "mocha": {
+    "timeout": 60000,
+    "reporter": "mochawesome",
+    "reporter-option": [
+      "reportDir=reports",
+      "reportFilename=index",
+      "inline=true"
+    ]
+  },
+  "devDependencies": {
+    "mocha": "^11.8.0",
+    "mochawesome": "^7.1.4",
+    "pactum": "^3.9.1",
+    "pactum-matchers": "^1.2.0"
+  }
+}
