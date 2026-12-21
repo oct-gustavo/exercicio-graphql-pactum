@@ -1,0 +1,26 @@
+name: Testes Automatizados GraphQL
+
+on:
+    push:
+        branches:
+            - main
+
+    workflow_dispatch:
+
+jobs:
+    testes:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Baixar repositorio
+              uses: actions/checkout@v7
+            - name: Configurar Node.js
+              uses: actions/setup-node@v7
+              with:
+                node-version: '22'
+            - name: Instalar dependências
+              run: npm ci
+            - name: Executar testes
+              run: npm test
+              env:
+                  EBAC_EMAIL: ${{ secrets.EBAC_EMAIL }}
+                  EBAC_PASSWORD: ${{ secrets.EBAC_PASSWORD }}
