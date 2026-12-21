@@ -48,11 +48,13 @@ describe('Categorias', () => {
             .expectJson('data.deleteCategory.__typename', 'Category');
     }
 
-    afterEach(async () => {
+    afterEach(async function () {
         // Se o próprio teste já excluiu a categoria, não é preciso removê-la de novo.
         if (!categoria) return;
-        if (!id) id = await buscarId('categories', categoria.name);
-        await excluirCategoria();
+        id ??= await buscarId('categories', categoria.name, {
+            permitirAusente: this.currentTest.state === 'failed'
+        });
+        if (id) await excluirCategoria();
     });
 
     it('addCategory - deve cadastrar uma categoria com os dados enviados', async () => {

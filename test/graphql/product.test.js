@@ -56,10 +56,12 @@ describe('Produtos', () => {
             .expectJson('data.deleteProduct.__typename', 'Product');
     }
 
-    afterEach(async () => {
+    afterEach(async function () {
         if (!produto) return;
-        if (!id) id = await buscarId('products', produto.name);
-        await excluirProduto();
+        id ??= await buscarId('products', produto.name, {
+            permitirAusente: this.currentTest.state === 'failed'
+        });
+        if (id) await excluirProduto();
     });
 
     it('addProduct - deve cadastrar um produto com os dados enviados', async () => {

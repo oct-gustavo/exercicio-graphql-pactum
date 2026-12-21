@@ -7,7 +7,7 @@ O exercício cobre o cadastro, a edição e a exclusão de categorias e produtos
 Use o Node.js 22 ou superior com npm e acesso à internet. No terminal, abra a pasta que contém o arquivo `package.json`.
 
 1. Instale as versões das dependências registradas no projeto com `npm ci`.
-2. Se ainda não tiver um arquivo `.env`, copie o modelo com `Copy-Item .env.example .env` no PowerShell.
+2. Se ainda não tiver um arquivo `.env`, crie-o na raiz do projeto com `New-Item .env -ItemType File` no PowerShell.
 3. Preencha `EBAC_EMAIL` e `EBAC_PASSWORD` no `.env` com as credenciais de teste da aula. O Node.js carrega esse arquivo localmente. Também é possível definir as duas variáveis no ambiente.
 4. Execute `npm test` para rodar os oito testes.
 
@@ -20,6 +20,12 @@ Use o Node.js 22 ou superior com npm e acesso à internet. No terminal, abra a p
 | `npm test -- --grep editProduct` | Apenas a edição de produto |
 
 O Mochawesome atualiza `reports/index.html` e `reports/index.json` a cada execução. Abra o HTML no navegador para conferir os cenários e a duração de cada teste. Para gerar o relatório completo depois de um teste isolado, rode `npm test` novamente.
+
+## Integração contínua
+
+O [workflow de testes](.github/workflows/testes.yml) roda a cada push na `main` e também aceita execução manual em [Actions](https://github.com/oct-gustavo/exercicio-graphql-pactum/actions/workflows/testes.yml). Ele usa os secrets `EBAC_EMAIL` e `EBAC_PASSWORD` do repositório. Em **Settings → Pages**, a origem da publicação deve ser **GitHub Actions**.
+
+Quando o Mochawesome gera o HTML, o workflow publica o [relatório no GitHub Pages](https://oct-gustavo.github.io/exercicio-graphql-pactum/), inclusive se algum teste falhar. Nesse caso, o job `testes` continua indicando a falha.
 
 ## O que cada suíte verifica
 
@@ -39,6 +45,8 @@ Comece por [category.test.js](test/graphql/category.test.js). O Mocha agrupa os 
 ### 1. Autenticar e preparar os dados
 
 Antes de cada teste, o `beforeEach` chama `autenticar()` em [api.js](test/support/api.js). Essa função envia a mutation `authUser`, verifica o sucesso do login e extrai o token com `.returns('data.authUser.token')`. As próximas requisições GraphQL usam esse valor no cabeçalho `Authorization`.
+
+A loja pode responder com `success: true` e devolver um token vencido. Nesse caso, os cadastros podem retornar campos nulos sem salvar os dados. Se o campo `exp` do token indicar que ele já venceu ou vence nos próximos 60 segundos, o código chama `POST /public/authUser` uma vez e repete o login GraphQL. Se o novo token ainda estiver fora do prazo necessário para o teste, a autenticação falha.
 
 O teste gera um nome exclusivo com `randomUUID()`. Assim, é possível rodar a edição isoladamente, mesmo que o teste de cadastro ainda não tenha sido executado.
 
@@ -62,7 +70,7 @@ Durante a validação, a API devolveu campos como `name` com valor `null` após 
 
 ### 5. Limpar os dados
 
-Ao final de cada cenário, o `afterEach` remove o registro temporário pelo ID, exceto quando o próprio teste já confirmou a exclusão. Se a execução for interrompida ou a API ficar indisponível, a limpeza pode não terminar.
+Ao final de cada cenário, o `afterEach` remove o registro temporário pelo ID, exceto quando o próprio teste já confirmou a exclusão. Se o teste já falhou e o registro não existe, a limpeza termina sem gerar uma segunda falha. Assim, o Mocha executa os próximos cenários. Registros duplicados e falhas de consulta ou exclusão continuam gerando erro.
 
 ## Repositório
 
