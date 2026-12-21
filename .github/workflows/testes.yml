@@ -10,6 +10,8 @@ on:
 jobs:
     testes:
         runs-on: ubuntu-latest
+        outputs:
+            resultado_upload: ${{ steps.relatorio.outcome }}
         steps:
             - name: Baixar repositorio
               uses: actions/checkout@v7
@@ -24,3 +26,27 @@ jobs:
               env:
                   EBAC_EMAIL: ${{ secrets.EBAC_EMAIL }}
                   EBAC_PASSWORD: ${{ secrets.EBAC_PASSWORD }}
+            - name: Enviar relatório de testes
+              id: relatorio
+              if: ${{ !cancelled() && hashFiles('reports/index.html') != '' }}
+              uses: actions/upload-pages-artifact@v4
+              with:
+                path: './reports'
+
+    deploy:
+        needs: testes
+        if: ${{ !cancelled() && needs.testes.outputs.resultado_upload == 'success' }}
+        runs-on: ubuntu-latest
+
+        permissions:
+            pages: write
+            id-token: write
+
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+
+        steps:
+            - name: Publicar relatório no GitHub Pages
+              id: deployment
+              uses: actions/deploy-pages@v4
