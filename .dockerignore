@@ -1,0 +1,5 @@
+# Somente os arquivos necessários para instalar e executar os testes.
+**
+!package.json
+!package-lock.json
+!test/**/*.js

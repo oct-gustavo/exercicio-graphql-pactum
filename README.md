@@ -2,7 +2,36 @@
 
 O exercício cobre o cadastro, a edição e a exclusão de categorias e produtos. Cada suíte tem três testes funcionais e um teste de contrato. Os testes usam a [API de treinamento da EBAC](https://lojaebac.ebaconline.art.br/graphql) e alteram dados temporários nesse ambiente.
 
-## Como executar
+## Executar com Docker
+
+Na raiz do projeto, crie um arquivo `.env` com as credenciais de teste da aula. Se ele já existir, reutilize-o. Use uma variável por linha e substitua os exemplos abaixo.
+
+```dotenv
+EBAC_EMAIL=seu-email-de-teste
+EBAC_PASSWORD=sua-senha-de-teste
+```
+
+Com o Docker em execução, rode os comandos a seguir no PowerShell.
+
+```powershell
+docker build -t octogustavo/exercicio-graphql-pactum:1.0.0 .
+docker run --rm --env-file .env octogustavo/exercicio-graphql-pactum:1.0.0
+```
+
+O [Dockerfile](Dockerfile) usa Node.js 22 e instala as versões do `package-lock.json` com `npm ci`. O [arquivo .dockerignore](.dockerignore) limita os arquivos enviados ao Docker. O `.env` fica no computador e o Docker passa as credenciais ao contêiner apenas na execução.
+
+Ao iniciar, o contêiner executa `npm test`. Os oito testes precisam de acesso à API de treinamento da EBAC. Confira o resultado no terminal. A opção `--rm` remove o contêiner ao final.
+
+Para guardar os relatórios no computador, use estes comandos no lugar do `docker run` acima.
+
+```powershell
+New-Item -ItemType Directory -Force reports | Out-Null
+docker run --rm --env-file .env --mount "type=bind,source=$($PWD.Path)\reports,target=/home/node/app/reports" octogustavo/exercicio-graphql-pactum:1.0.0
+```
+
+Abra `reports/index.html` para ver os resultados. O arquivo `reports/index.json` contém os mesmos dados em JSON.
+
+## Executar com Node.js
 
 Use o Node.js 22 ou superior com npm e acesso à internet. No terminal, abra a pasta que contém o arquivo `package.json`.
 
